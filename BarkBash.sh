@@ -1,34 +1,21 @@
 #!/bin/bash
-echo "Bark CLI Active"
+echo "Bark Bash CLI Active (Linux/macOS)"
 
-declare -A combos
-combos[greet]="hello && date && random"
+# Detect Python
+if command -v python3 >/dev/null 2>&1; then
+    PYTHON=python3
+elif command -v python >/dev/null 2>&1; then
+    PYTHON=python
+else
+    echo "Python is required!"
+    exit 1
+fi
 
+# Interactive loop
 while true; do
-    read -p "bark> " input_line
-    IFS='&&' read -ra commands <<< "$input_line"
-    
-    for cmd_full in "${commands[@]}"; do
-        cmd_full=$(echo $cmd_full | xargs) # trim spaces
-        
-        # Check if command is a combo
-        if [[ ${combos[$cmd_full]} ]]; then
-            # Expand combo and re-run loop
-            input_line=${combos[$cmd_full]}
-            IFS='&&' read -ra commands <<< "$input_line"
-            continue
-        fi
-
-        cmd=$(echo $cmd_full | awk '{print $1}')
-        args=$(echo $cmd_full | cut -d' ' -f2-)
-
-        case $cmd in
-            help) echo "Commands: help, hello, date, random, greet" ;;
-            hello) echo "Hello from Bash!" ;;
-            date) date ;;
-            random) echo $((RANDOM)) ;;
-            exit) exit ;;
-            *) echo "Unknown command: $cmd" ;;
-        esac
-    done
+    read -p "bark> " input
+    if [[ "$input" == "exit" ]]; then
+        break
+    fi
+    $PYTHON bark.py "$input"
 done
